@@ -1,0 +1,42 @@
+name: Java CI with Maven
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Check out the code from the repository
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # 2. Set up the Java environment (JDK 17 is compatible with Java 8 projects)
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+
+    # 3. Run Unit Tests (Requirement 1)
+    - name: Run Tests
+      run: mvn clean test
+
+    # 4. Package the application (Requirement 2)
+    # We use -DskipTests here because we just ran them in the previous step.
+    - name: Package Application
+      run: mvn package -DskipTests
+
+    # 5. Save the target folder as an artifact (Requirement 3)
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: bank-application-build
+        path: target/
+        # Optional: Set retention days to save storage
+        retention-days: 5
